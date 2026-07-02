@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geoportal del Barrio</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="styles.css?v=7">
+</head>
+<body>
+
+<div id="loading" class="loading">
+<div class="loading-box">
+<div class="spinner"></div>
+<p>Cargando tablas geoespaciales...</p>
+</div>
+</div>
+
+<header>
+<div class="header-left">
+<div class="logo">G</div>
+<div>
+<h1>Geoportal del Barrio</h1>
+<span>Infraestructura de datos espaciales</span>
+</div>
+</div>
+<div class="header-right">
+<button class="basemap-btn" data-base="osm" title="Mapa callejero">OSM</button>
+<button class="basemap-btn" data-base="sat" title="Imagen satelital">Sat&eacute;lite</button>
+<button class="report-btn" id="btnReportar">+ Reportar</button>
+</div>
+</header>
+
+<div class="layout">
+<div class="sidebar" id="sidebar">
+<div class="sidebar-section">
+<div class="sidebar-title">Capas</div>
+<div class="layer-item" data-layer="barrios">
+<div class="layer-info">
+<div class="layer-color" style="background:#e41a1c"></div>
+<span>Barrios</span>
+</div>
+<label class="switch">
+<input type="checkbox" checked data-layer="barrios">
+<span class="slider"></span>
+</label>
+</div>
+<div class="layer-item" data-layer="policia_wgs84">
+<div class="layer-info">
+<div class="layer-color" style="background:#377eb8;border-radius:50%;width:12px;height:12px"></div>
+<span>Polic&iacute;a</span>
+</div>
+<label class="switch">
+<input type="checkbox" checked data-layer="policia_wgs84">
+<span class="slider"></span>
+</label>
+</div>
+<div class="layer-item" data-layer="bomberos_wgs84">
+<div class="layer-info">
+<div class="layer-color" style="background:#4daf4a;border-radius:50%;width:12px;height:12px"></div>
+<span>Bomberos</span>
+</div>
+<label class="switch">
+<input type="checkbox" checked data-layer="bomberos_wgs84">
+<span class="slider"></span>
+</label>
+</div>
+<div class="layer-item" data-layer="reportes_ciudadanos">
+<div class="layer-info">
+<div class="layer-color" style="background:#f59e0b;border-radius:50%;width:12px;height:12px"></div>
+<span>Reportes</span>
+</div>
+<label class="switch">
+<input type="checkbox" checked data-layer="reportes_ciudadanos">
+<span class="slider"></span>
+</label>
+</div>
+</div>
+<div class="sidebar-divider"></div>
+<div class="sidebar-section">
+<div class="sidebar-title">Leyenda</div>
+<div class="legend-item"><div class="legend-sq" style="background:#e41a1c"></div> Barrios</div>
+<div class="legend-item"><div class="legend-dot" style="background:#377eb8"></div> Polic&iacute;a</div>
+<div class="legend-item"><div class="legend-dot" style="background:#4daf4a"></div> Bomberos</div>
+<div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div> Reportes</div>
+</div>
+</div>
+
+<div id="map"></div>
+</div>
+<div class="credit">UTPL 2026, Especialidad SIG.</div>
+
+<div class="modal-wrap" id="modalReporte">
+<div class="modal">
+<div class="modal-header">
+<h3>Reportar problema</h3>
+<button class="modal-close" id="btnCerrarModal">&times;</button>
+</div>
+<div class="modal-body">
+<div class="map-click-hint">Haz clic en el mapa para marcar la ubicaci&oacute;n, o <strong id="btnGeo">usa mi ubicaci&oacute;n</strong></div>
+<div id="locationInfo" class="location-info warning">
+<span>&#9888;</span>
+<span>A&uacute;n no has seleccionado una ubicaci&oacute;n en el mapa</span>
+</div>
+<div class="form-group">
+<label for="tipoProblema">Tipo de problema <span class="req">*</span></label>
+<select class="form-control" id="tipoProblema" required>
+<option value="">Selecciona un tipo...</option>
+<option value="Bache">Bache</option>
+<option value="Alcantarillado tapado">Alcantarillado tapado</option>
+<option value="Alumbrado p&uacute;blico da&ntilde;ado">Alumbrado p&uacute;blico da&ntilde;ado</option>
+<option value="Basura acumulada">Basura acumulada</option>
+<option value="V&iacute;a en mal estado">V&iacute;a en mal estado</option>
+<option value="Sem&aacute;foro da&ntilde;ado">Sem&aacute;foro da&ntilde;ado</option>
+<option value="&Aacute;rbol ca&iacute;do">&Aacute;rbol ca&iacute;do</option>
+<option value="Se&ntilde;alizaci&oacute;n da&ntilde;ada">Se&ntilde;alizaci&oacute;n da&ntilde;ada</option>
+<option value="Inundaci&oacute;n">Inundaci&oacute;n</option>
+<option value="Otros">Otros</option>
+</select>
+</div>
+<div class="form-group">
+<label for="comentarios">Comentarios</label>
+<textarea class="form-control" id="comentarios" placeholder="Describe el problema..."></textarea>
+</div>
+</div>
+<div class="modal-footer">
+<button class="btn btn-secondary" id="btnCancelar">Cancelar</button>
+<button class="btn btn-primary" id="btnEnviar" disabled>Enviar reporte</button>
+</div>
+</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js?v=7"></script>
+</body>
+</html>
