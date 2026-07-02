@@ -45,7 +45,19 @@ html+=`<div style="display:flex;justify-content:space-between;align-items:center
 <span style="font-weight:600;color:#0f1b2d;text-align:right">${v}</span>
 </div>`;
 });
-if(count===0)html+=`<div style="color:#94a3b8;font-size:13px;padding:6px 0;text-align:center">Sin atributos</div>`;
+    if(count===0)html+=`<div style="color:#94a3b8;font-size:13px;padding:6px 0;text-align:center">Sin atributos</div>`;
+if(nombreTabla==='reportes_ciudadanos'&&propiedades.id){
+const est=propiedades.estado||'pendiente';
+const coloresEst={pendiente:'#f59e0b',trabajando:'#3b82f6',completado:'#22c55e'};
+html+=`<div style="padding:8px 0 0;border-top:1px solid #e2e8f0;margin-top:6px">
+<div style="font-size:11px;font-weight:600;color:#64748b;margin-bottom:6px">ESTADO</div>
+<div style="display:flex;gap:4px">`;
+['pendiente','trabajando','completado'].forEach(e=>{
+const activo=e===est;
+html+=`<button onclick="cambiarEstado(${propiedades.id},'${e}')" style="flex:1;padding:5px 4px;border:none;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer;color:#fff;background:${activo?coloresEst[e]:'#cbd5e1'};transition:all.2s${activo?';box-shadow:0 1px 4px rgba(0,0,0,.2)':''}" ${activo?'disabled':''}>${e.charAt(0).toUpperCase()+e.slice(1)}</button>`;
+});
+html+=`</div></div>`;
+}
 html+='</div></div>';
 return html;
 }
@@ -313,6 +325,23 @@ setTimeout(()=>{div.remove()},4000);
 tipoProblema.addEventListener('change',()=>{
 btnEnviar.disabled=!(tipoProblema.value&&reportState.lat);
 });
+
+/* ---- Cambiar estado ---- */
+async function cambiarEstado(id,nuevoEstado){
+try{
+const res=await fetch(`/api/proxy?table=reportes_ciudadanos&id=eq.${id}`,{
+method:'PATCH',
+headers:{'Content-Type':'application/json','Prefer':'return=minimal'},
+body:JSON.stringify({estado:nuevoEstado})
+});
+if(!res.ok)throw new Error(`Error ${res.status}`);
+mostrarToast(`Reporte #${id} marcado como "${nuevoEstado}".`,'success');
+recargarReportes();
+}catch(e){
+mostrarToast('Error al actualizar estado.','error');
+console.error(e);
+}
+}
 
 /* ---- PDF ---- */
 const btnPDF=document.getElementById('btnPDF');
