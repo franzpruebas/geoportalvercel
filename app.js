@@ -61,7 +61,7 @@ popupAnchor:[0,-12]
 }
 
 async function consultarTabla(tabla){
-const url=`/api/supabase/rest/v1/${tabla.nombre}?select=*`;
+const url=`/api/proxy?table=${tabla.nombre}&select=*`;
 const res=await fetch(url);
 if(!res.ok)throw new Error(`Error en tabla ${tabla.nombre}: ${res.status}`);
 const datos=await res.json();
@@ -268,7 +268,7 @@ comentarios:com||null,
 lat:reportState.lat,
 lng:reportState.lng
 };
-const res=await fetch('/api/supabase/rest/v1/reportes_ciudadanos',{
+const res=await fetch('/api/proxy?table=reportes_ciudadanos',{
 method:'POST',
 headers:{'Content-Type':'application/json','Prefer':'return=minimal'},
 body:JSON.stringify(body)
