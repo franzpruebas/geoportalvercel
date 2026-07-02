@@ -401,4 +401,74 @@ btnPDF.textContent='Descargar PDF';
 }
 });
 
+/* ---- Gráfico Barrios ---- */
+const modalGrafico=document.getElementById('modalGrafico');
+const btnGrafico=document.getElementById('btnGrafico');
+const btnCerrarGrafico=document.getElementById('btnCerrarGrafico');
+let chartInstancia=null;
+
+btnGrafico.addEventListener('click',async()=>{
+try{
+btnGrafico.disabled=true;
+btnGrafico.textContent='Cargando...';
+modalGrafico.classList.add('active','p-e-auto');
+const res=await fetch('/api/proxy?table=barrios&select=BARRIO,AREA&order=BARRIO.asc');
+if(!res.ok)throw new Error('Error al obtener datos');
+const data=await res.json();
+const labels=data.map(d=>d.BARRIO);
+const valores=data.map(d=>d.AREA);
+const ctx=document.getElementById('chartBarrios').getContext('2d');
+if(chartInstancia)chartInstancia.destroy();
+chartInstancia=new Chart(ctx,{
+type:'bar',
+data:{
+labels,
+datasets:[{
+label:'Área (ha)',
+data:valores,
+backgroundColor:'rgba(8,145,178,.75)',
+borderColor:'#0891b2',
+borderWidth:1,
+borderRadius:3
+}]
+},
+options:{
+responsive:true,
+maintainAspectRatio:false,
+plugins:{
+legend:{display:false},
+tooltip:{
+callbacks:{
+label:ctx=>`${ctx.parsed.y.toFixed(2)} ha`
+}
+}
+},
+scales:{
+y:{
+beginAtZero:true,
+title:{display:true,text:'Área (ha)',color:'#64748b'},
+grid:{color:'rgba(0,0,0,.06)'}
+},
+x:{
+grid:{display:false},
+ticks:{maxRotation:45,font:{size:10}}
+}
+}
+}
+});
+btnGrafico.disabled=false;
+btnGrafico.textContent='Gráfico Barrios';
+}catch(e){
+modalGrafico.classList.remove('active');
+btnGrafico.disabled=false;
+btnGrafico.textContent='Gráfico Barrios';
+mostrarToast('Error al cargar datos para el gráfico.','error');
+console.error(e);
+}
+});
+
+btnCerrarGrafico.addEventListener('click',()=>{
+modalGrafico.classList.remove('active','p-e-auto');
+});
+
 cargarCapas();
