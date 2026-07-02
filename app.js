@@ -314,4 +314,62 @@ tipoProblema.addEventListener('change',()=>{
 btnEnviar.disabled=!(tipoProblema.value&&reportState.lat);
 });
 
+/* ---- PDF ---- */
+const btnPDF=document.getElementById('btnPDF');
+
+btnPDF.addEventListener('click',async function(){
+btnPDF.disabled=true;
+btnPDF.textContent='Generando...';
+try{
+const res=await fetch('/api/proxy?table=reportes_ciudadanos&select=*');
+if(!res.ok)throw new Error('Error al obtener datos');
+const datos=await res.json();
+if(!datos||datos.length===0){mostrarToast('No hay reportes para exportar.','error');btnPDF.disabled=false;btnPDF.textContent='Descargar PDF';return}
+const ahora=new Date().toLocaleDateString('es-EC');
+let html=`
+<div style="font-family:Inter,sans-serif;padding:30px">
+<div style="text-align:center;margin-bottom:20px">
+<h1 style="font-size:20px;color:#0f1b2d;margin:0">Geoportal del Barrio</h1>
+<p style="font-size:12px;color:#64748b;margin:4px 0 0">Reportes Ciudadanos — Generado: ${ahora}</p>
+</div>
+<table style="width:100%;border-collapse:collapse;font-size:11px">
+<thead>
+<tr style="background:#0f1b2d;color:#fff">
+<th style="padding:8px;text-align:left;border:1px solid #0f1b2d">#</th>
+<th style="padding:8px;text-align:left;border:1px solid #0f1b2d">Tipo</th>
+<th style="padding:8px;text-align:left;border:1px solid #0f1b2d">Comentarios</th>
+<th style="padding:8px;text-align:left;border:1px solid #0f1b2d">Latitud</th>
+<th style="padding:8px;text-align:left;border:1px solid #0f1b2d">Longitud</th>
+<th style="padding:8px;text-align:left;border:1px solid #0f1b2d">Estado</th>
+<th style="padding:8px;text-align:left;border:1px solid #0f1b2d">Fecha</th>
+</tr>
+</thead>
+<tbody>`;
+datos.forEach((r,i)=>{
+const fecha=r.fecha_creacion?new Date(r.fecha_creacion).toLocaleDateString('es-EC'):'-';
+html+=`<tr style="background:${i%2===0?'#fff':'#f8fafc'}">
+<td style="padding:6px 8px;border:1px solid #e2e8f0">${i+1}</td>
+<td style="padding:6px 8px;border:1px solid #e2e8f0">${r.tipo_problema||'-'}</td>
+<td style="padding:6px 8px;border:1px solid #e2e8f0">${r.comentarios||'-'}</td>
+<td style="padding:6px 8px;border:1px solid #e2e8f0">${r.lat||'-'}</td>
+<td style="padding:6px 8px;border:1px solid #e2e8f0">${r.lng||'-'}</td>
+<td style="padding:6px 8px;border:1px solid #e2e8f0">${r.estado||'pendiente'}</td>
+<td style="padding:6px 8px;border:1px solid #e2e8f0">${fecha}</td>
+</tr>`;
+});
+html+=`</tbody></table>
+<div style="text-align:center;margin-top:20px;font-size:10px;color:#94a3b8">UTPL 2026 — Especialidad SIG</div>
+</div>`;
+const opt={margin:[10,10,10,10],filename:'reportes_ciudadanos.pdf',image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'}};
+await html2pdf().set(opt).from(html).save();
+mostrarToast('PDF generado correctamente.','success');
+}catch(e){
+mostrarToast('Error al generar PDF.','error');
+console.error(e);
+}finally{
+btnPDF.disabled=false;
+btnPDF.textContent='Descargar PDF';
+}
+});
+
 cargarCapas();
